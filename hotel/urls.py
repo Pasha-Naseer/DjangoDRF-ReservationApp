@@ -6,6 +6,7 @@ from . import api_views
 
 router = DefaultRouter()
 router.register(r"rooms", api_views.RoomViewSet, basename="room")
+router.register(r"experiences", api_views.LocalExperienceViewSet, basename="experience")
 router.register(r"weblogs", api_views.WeblogViewSet, basename="weblog")
 
 app_name = "hotel_api"

@@ -1,6 +1,7 @@
 # Virtual environments
 venv/
 env/
+.venv/
 .env
 # Python cache
 __pycache__/
@@ -11,9 +12,6 @@ db.sqlite3
 
 # Django static files (collected)
 staticfiles/
-
-# Media/uploads
-media/
 
 # Environment variables / secrets
 .env
@@ -27,4 +25,3 @@ media/
 
 # Logs
 *.log
-

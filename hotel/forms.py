@@ -145,11 +145,11 @@ class UserChangeFormUser(forms.ModelForm):
 
 
 class UserRegistrationForm(forms.Form):
-    my_username = forms.CharField(max_length=225, label="", widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'نام کاربری'}), required=True)
+    my_username = forms.CharField(max_length=20, label="", widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'نام کاربری'}), required=True)
     phone_number = forms.CharField(max_length=11, label="", widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'شماره تماس'}), required=True)
     my_email = forms.EmailField(widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'ایمیل'}), required=True)
-    first_name = forms.CharField(max_length=225)
-    last_name = forms.CharField(max_length=225)
+    first_name = forms.CharField(max_length=20)
+    last_name = forms.CharField(max_length=20)
 
     password = forms.CharField(widget=forms.PasswordInput, validators=[MinLengthValidator(8)])
 
@@ -178,23 +178,23 @@ class UserRegistrationForm(forms.Form):
         self.fields['password'].label = ''
         self.fields['password'].help_text = '<ul class="form-text text-muted small"><li>رمزتان نباید با سایر اطلاعات شما مشابه باشد</li><li>رمزتان باید حداقل دارای 8 کاراکتر باشد</li><li>رمزتان نباید رمز رایجی باشد</li><li>رمزتان نباید تماما عددی باشد</li></ul>'
 
-    def clean_email(self):
-        email = self.cleaned_data['email']
-        user = User.objects.filter(email=email).exists()
-        if user:
-            raise ValidationError('This Email Already Exists')
+    def clean_my_email(self):
+        email = self.cleaned_data["my_email"]
+        if User.objects.filter(email=email).exists():
+            raise ValidationError("This Email Already Exists")
+        return email
 
-    def clean_phone(self):
-        phone = self.cleaned_data['phone']
-        user = User.objects.filter(phone_number=phone).exists()
-        if user:
+    def clean_phone_number(self):
+        phone_number = self.cleaned_data["phone_number"]
+        if User.objects.filter(phone_number=phone_number).exists():
             raise ValidationError("Phone Number Already Exists")
+        return phone_number
 
-    def clean_username(self):
-        username = self.cleaned_data['username']
-        user = User.objects.filter(username=username).exists()
-        if user:
+    def clean_my_username(self):
+        username = self.cleaned_data["my_username"]
+        if User.objects.filter(username=username).exists():
             raise ValidationError("Username Already Exists")
+        return username
 
 
 class VerifyCodeForm(forms.Form):

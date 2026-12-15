@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from django.templatetags.static import static
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -31,6 +33,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    "unfold",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -106,6 +109,23 @@ AUTH_PASSWORD_VALIDATORS = [
 
 AUTH_USER_MODEL = 'hotel.User'
 
+UNFOLD = {
+    "SITE_TITLE": "سهند کندوان | مدیریت",
+    "SITE_HEADER": "مدیریت اقامتگاه سهند کندوان",
+    "SITE_URL": "/",
+    "SITE_SUBHEADER": "رزرو، اتاق‌ها و تجربه‌های محلی",
+    "STYLES": [
+        lambda request: static("css/admin.css"),
+    ],
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "command_search": True,
+    },
+}
+
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
@@ -123,6 +143,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = ["static/"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = 'media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 # Default primary key field type
@@ -144,6 +165,9 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": __import__("datetime").timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": __import__("datetime").timedelta(days=7),
 }
+
+KAVENEGAR_API_KEY = os.environ.get("KAVENEGAR_API_KEY")
+KAVENEGAR_SENDER = os.environ.get("KAVENEGAR_SENDER", "2000660110")
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",  # Vite dev server default

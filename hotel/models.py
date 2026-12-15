@@ -3,6 +3,7 @@ from django.contrib.auth.models import AbstractBaseUser
 from .managers import UserManager
 from django.utils import timezone
 from django.db.models.signals import post_save
+from decimal import Decimal
 # was
 # from khayyam import JalaliDatetime
 # is
@@ -21,19 +22,44 @@ class Hotel(models.Model):
 class Room(models.Model):
     hotel = models.ForeignKey(Hotel, on_delete=models.CASCADE, null=True)
     name = models.CharField(max_length=200)
-    image = models.ImageField(blank=True, default="fallback.jpg")
-    image_1 = models.ImageField(blank=True, default="fallback.jpg")
-    image_2 = models.ImageField(blank=True, default="fallback.jpg")
-    image_3 = models.ImageField(blank=True, default="fallback.jpg")
-    image_4 = models.ImageField(blank=True, default="fallback.jpg")
+    image = models.ImageField(blank=True, default="fallback.png")
+    image_1 = models.ImageField(blank=True, default="fallback.png")
+    image_2 = models.ImageField(blank=True, default="fallback.png")
+    image_3 = models.ImageField(blank=True, default="fallback.png")
+    image_4 = models.ImageField(blank=True, default="fallback.png")
     description = models.TextField()
     price_per_night = models.DecimalField(default=0, decimal_places=0, max_digits=10)
     has_discount = models.BooleanField(default=False)
     discount = models.DecimalField(null=True, blank=True, decimal_places=0, max_digits=2)
 
     def price_with_discount(self):
+        if self.discount is None:
+            return self.price_per_night
         amount = self.price_per_night - self.price_per_night * self.discount / 100
         return amount
+
+    def __str__(self):
+        return self.name
+
+
+class LocalExperience(models.Model):
+    CATEGORY_CHOICES = [
+        ("culture", "فرهنگ و تاریخ"),
+        ("food", "غذاهای محلی"),
+        ("craft", "هنر و صنایع دستی"),
+        ("nature", "طبیعت"),
+    ]
+
+    name = models.CharField(max_length=200)
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
+    description = models.TextField()
+    duration_minutes = models.PositiveSmallIntegerField()
+    price_per_person = models.DecimalField(max_digits=10, decimal_places=0)
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "name"]
 
     def __str__(self):
         return self.name
@@ -51,70 +77,35 @@ class Reservation(models.Model):
     last_name = models.CharField(max_length=200, null=True)
     reservation_date_start = models.DateField()
     reservation_date_end = models.DateField()
+    guest_count = models.PositiveSmallIntegerField(default=1)
+    booked_price_per_night = models.DecimalField(
+        max_digits=10, decimal_places=0, null=True, blank=True
+    )
     receipt = models.ImageField(upload_to='receipts/', null=True, blank=True)
     status = models.CharField(max_length=1, choices=STATUS_CHOICES, default='P', null=True)
+    experiences = models.ManyToManyField(
+        LocalExperience, through="ReservationExperience", related_name="reservations"
+    )
 
     def total_days(self):
-        jalali_leap_years = [
-            1404, 1408, 1412, 1416, 1420, 1424, 1428, 1432, 1436, 1440,
-            1444, 1448, 1452, 1456, 1460, 1464, 1468, 1472, 1476, 1480,
-            1484, 1488, 1492
-        ]
-        months_31 = range(1, 7)
-        months_30 = range(7, 13)
-
-        # was
-        # start_jalali = JalaliDatetime(self.reservation_date_start)
-        # end_jalali = JalaliDatetime(self.reservation_date_end)
-        # is
-        start_jalali = jdatetime.date.fromgregorian(date=self.reservation_date_start)
-        end_jalali = jdatetime.date.fromgregorian(date=self.reservation_date_end)
-
-        if start_jalali.year == end_jalali.year:
-            if start_jalali.month == end_jalali.month:
-                total = end_jalali.day - start_jalali.day
-                return total
-            elif start_jalali.month + 1 == end_jalali.month:
-                if start_jalali.month in months_30:
-                    total = 30 - start_jalali.day + end_jalali.day
-                    return total
-                elif start_jalali.month in months_31:
-                    total = 31 - start_jalali.day + end_jalali.day
-                    return total
-                else:
-                    return None
-            else:
-                return None
-        elif start_jalali.year + 1 == end_jalali.year:
-            if start_jalali.year in jalali_leap_years:
-                if start_jalali.month == 12 and end_jalali.month == 1:
-                    total = 30 - start_jalali.month + 1
-                    return total
-                else:
-                    return None
-            else:
-                if start_jalali.month == 12 and end_jalali.month == 1:
-                    total = 29 - start_jalali.month + 1
-                    return total
-                else:
-                    return None
-
-        #     total = self.reservation_date_end - self.reservation_date_start
-        #     return total
-        # else:
-        #     if self.reservation_date_start.year != self.reservation_date_end.year:
-        #         if self.reservation_date_start.year in jalali_leap_years:
-        #             total = 30 - self.reservation_date_start.day + self.reservation_date_end.day
-        #             return total
-        #         else:
-        #             total = 29 - self.reservation_date_start.day + self.reservation_date_end.day
-        #     elif self.reservation_date_end
+        return (self.reservation_date_end - self.reservation_date_start).days
 
     def total_price(self):
-        # return self.room.price_per_night * self.total_days()
-        if self.room.has_discount:
-            return self.room.price_with_discount() * self.total_days()
-        return self.price_per_night * self.total_days()
+        nightly_price = self.booked_price_per_night
+        if nightly_price is None:
+            nightly_price = self.room.price_per_night
+            if self.room.has_discount and self.room.discount is not None:
+                nightly_price = self.room.price_with_discount()
+        total = nightly_price * self.total_days()
+        if self.pk:
+            total += sum(
+                (
+                    booking.price_per_person * booking.guest_count
+                    for booking in self.experience_bookings.all()
+                ),
+                Decimal("0"),
+            )
+        return total
 
     def calculate_jalali_start(self):
         start_jalali = jdatetime.date.fromgregorian(date=self.reservation_date_start).strftime('%Y/%m/%d')
@@ -126,6 +117,32 @@ class Reservation(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.room}"
+
+
+class ReservationExperience(models.Model):
+    reservation = models.ForeignKey(
+        Reservation, on_delete=models.CASCADE, related_name="experience_bookings"
+    )
+    experience = models.ForeignKey(
+        LocalExperience, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="reservation_lines",
+    )
+    name = models.CharField(max_length=200)
+    category = models.CharField(max_length=20)
+    duration_minutes = models.PositiveSmallIntegerField()
+    price_per_person = models.DecimalField(max_digits=10, decimal_places=0)
+    guest_count = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["reservation", "experience"],
+                name="unique_reservation_experience",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.name} — {self.reservation}"
 
 
 class User(AbstractBaseUser):

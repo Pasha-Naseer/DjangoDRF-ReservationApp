@@ -1,19 +1,58 @@
 from django.contrib import admin
-from .models import Reservation, Hotel, Room, User, OtpCode, Weblog
+from .models import (
+    LocalExperience, Reservation, ReservationExperience, Hotel, Room, User,
+    OtpCode, Weblog,
+)
 from .forms import UserCreationForm, UserChangeForm
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group
+from unfold.admin import ModelAdmin, TabularInline
 # was
 # from khayyam import JalaliDatetime
 # is
 import jdatetime
 
-admin.site.register(Weblog)
-admin.site.register(Hotel)
-admin.site.register(Room)
+@admin.register(Weblog)
+class WeblogAdmin(ModelAdmin):
+    list_display = ("title", "pub_date")
+    search_fields = ("title", "summary", "body")
+    ordering = ("-pub_date",)
+
+
+@admin.register(Hotel)
+class HotelAdmin(ModelAdmin):
+    list_display = ("name", "stars")
+    search_fields = ("name", "address")
+    list_filter = ("stars",)
+
+
+@admin.register(Room)
+class RoomAdmin(ModelAdmin):
+    list_display = ("name", "hotel", "price_per_night", "has_discount")
+    list_filter = ("hotel", "has_discount")
+    search_fields = ("name", "description", "hotel__name")
+
+
+@admin.register(LocalExperience)
+class LocalExperienceAdmin(ModelAdmin):
+    list_display = ("name", "category", "duration_minutes", "price_per_person", "is_active")
+    list_filter = ("category", "is_active")
+    search_fields = ("name", "description")
+    list_editable = ("is_active",)
+    ordering = ("sort_order", "name")
+    list_per_page = 25
+
+
+class ReservationExperienceInline(TabularInline):
+    model = ReservationExperience
+    fields = ("name", "category", "duration_minutes", "guest_count", "price_per_person")
+    readonly_fields = fields
+    extra = 0
+    can_delete = False
+
 
 @admin.register(Reservation)
-class ReservationAdmin(admin.ModelAdmin):
+class ReservationAdmin(ModelAdmin):
     list_display = (
         'room',
         'user',
@@ -27,6 +66,16 @@ class ReservationAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = ('calculate_jalali',)
+    list_editable = ("status",)
+    list_filter = ("status", "reservation_date_start", "reservation_date_end")
+    date_hierarchy = "reservation_date_start"
+    list_per_page = 25
+    list_select_related = ("room", "user")
+    search_fields = (
+        "user__username", "phone_number", "first_name", "last_name", "room__name",
+    )
+    inlines = (ReservationExperienceInline,)
+
     def calculate_jalali(self, obj):
         # was
         # start_jalali = JalaliDatetime(obj.reservation_date_start).strftime('%Y/%m/%d')
@@ -42,7 +91,7 @@ class ReservationAdmin(admin.ModelAdmin):
 #     model = Profile
 
 
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(BaseUserAdmin, ModelAdmin):
     form = UserChangeForm
     add_form = UserCreationForm
 
@@ -70,5 +119,5 @@ admin.site.register(User, UserAdmin)
 
 
 @admin.register(OtpCode)
-class OtpCodeAdmin(admin.ModelAdmin):
+class OtpCodeAdmin(ModelAdmin):
     list_display = ('phone_number', 'code', 'created')

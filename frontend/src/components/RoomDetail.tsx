@@ -2,17 +2,25 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { apiFetch } from "../api/client";
 import styles from "../styles/shared.module.css";
+import type { Room } from "../types";
+import FavoriteButton from "./FavoriteButton";
 
 export default function RoomDetail() {
   const { roomId } = useParams();
-  const [room, setRoom] = useState(null);
+  const [room, setRoom] = useState<Room | null>(null);
   const [activeImage, setActiveImage] = useState(0);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setActiveImage(0); // reset to the first image whenever the room changes
-    apiFetch(`/rooms/${roomId}/`).then(setRoom);
+    setRoom(null);
+    setError(null);
+    apiFetch<Room>(`/rooms/${roomId}/`)
+      .then(setRoom)
+      .catch(() => setError("این اقامتگاه در دسترس نیست یا دریافت اطلاعات آن ناموفق بود."));
   }, [roomId]);
 
+  if (error) return <p className={styles.error} role="alert">{error}</p>;
   if (!room) return <p>در حال بارگذاری...</p>;
 
   const images = room.images;
@@ -27,6 +35,7 @@ export default function RoomDetail() {
   return (
     <div>
       <h1>{room.name}</h1>
+      <FavoriteButton roomId={room.id} className={styles.favoriteInline} />
 
       {images.length > 0 && (
         <div className={styles.carousel}>
