@@ -1,30 +1,32 @@
 import { useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { apiFetch } from "../api/client";
+import { apiFetch, getApiErrorMessage } from "../api/client";
 import styles from "../styles/shared.module.css";
+import type { RegistrationForm } from "../types";
 
 export default function Register() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<RegistrationForm>({
     my_username: "", phone_number: "", my_email: "",
     first_name: "", last_name: "", password: "",
   });
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    setForm((current) => ({ ...current, [event.currentTarget.name]: event.currentTarget.value }));
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
     try {
       await apiFetch("/auth/register/", { method: "POST", body: form });
       navigate("/verify", { state: form });
-    } catch (err) {
-      setError(Object.values(err.data || {})[0]?.[0] || "فرم خود را بازبینی کنید");
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, "فرم خود را بازبینی کنید"));
     } finally {
       setSubmitting(false);
     }

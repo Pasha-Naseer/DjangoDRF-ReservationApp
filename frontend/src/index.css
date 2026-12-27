@@ -1,48 +1,52 @@
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap');
 
 :root {
-  --ink: #14201d;
-  --ink-soft: #3c4a45;
-  --paper: #faf7f0;
-  --surface: #ffffff;
-  --pine: #163a32;
-  --pine-light: #23574c;
-  --gold: #b8863f;
-  --gold-light: #e2c07f;
-  --line: #e6e0d2;
+  --ink: #18251e;
+  --ink-soft: #68756d;
+  --paper: #f4f6f2;
+  --surface: #fff;
+  --pine: #1d4434;
+  --pine-light: #365f49;
+  --gold: #b98b59;
+  --gold-light: #e3c69d;
+  --line: #e4e9e3;
   --danger: #a8402c;
   --danger-bg: #fbeae6;
-  --r-lg: 18px;
-  --r-md: 12px;
-  --r-sm: 8px;
-  --sh-1: 0 1px 2px rgba(20, 20, 15, 0.04), 0 1px 1px rgba(20, 20, 15, 0.03);
-  --sh-2: 0 12px 28px rgba(20, 30, 25, 0.10);
-  --sh-3: 0 24px 60px rgba(20, 30, 25, 0.16);
+  --r-xl: 34px;
+  --r-lg: 26px;
+  --r-md: 19px;
+  --r-sm: 13px;
+  --sh-1: 0 4px 16px rgba(29, 48, 37, 0.055);
+  --sh-2: 0 18px 48px rgba(29, 48, 37, 0.11);
+  --sh-3: 0 30px 80px rgba(24, 42, 31, 0.2);
   --font: "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 7rem;
+}
 
 body {
   margin: 0;
   background: var(--paper);
   background-image:
-    radial-gradient(circle at 15% 0%, rgba(184, 134, 63, 0.06), transparent 45%),
-    radial-gradient(circle at 85% 10%, rgba(22, 58, 50, 0.05), transparent 40%);
-  background-attachment: fixed;
+    radial-gradient(ellipse at 50% -18rem, #fff 0, transparent 46rem),
+    linear-gradient(180deg, #f8faf7 0, var(--paper) 44rem);
   color: var(--ink);
   font-family: var(--font);
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 #root {
-  max-width: 1140px;
+  width: 100%;
   margin: 0 auto;
-  padding: 0 1.75rem 5rem;
-  animation: fadeIn 0.4s ease;
+  padding: 0 clamp(1rem, 3.2vw, 3.5rem);
+  animation: fadeIn 0.45s ease both;
 }
 
 @keyframes fadeIn {
@@ -55,32 +59,42 @@ h1, h2, h3, h4 {
   color: var(--ink);
   line-height: 1.25;
   margin: 0 0 0.85rem;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
 }
 h1 {
-  font-size: 2.5rem;
+  font-size: clamp(2rem, 4vw, 3.1rem);
   padding-top: 2.5rem;
   position: relative;
 }
 h1::before {
   content: "";
   display: block;
-  width: 46px;
+  width: 42px;
   height: 4px;
-  border-radius: 4px;
+  border-radius: 999px;
   background: linear-gradient(90deg, var(--gold), var(--gold-light));
   margin-bottom: 1.1rem;
 }
 h2 {
-  font-size: 1.55rem;
+  font-size: 1.7rem;
   margin-top: 3rem;
 }
-h3 { font-size: 1.15rem; color: var(--pine); }
+h3 { font-size: 1.1rem; color: var(--pine); }
 
 p { margin: 0 0 0.8rem; color: var(--ink-soft); }
 
 a { color: var(--pine-light); text-decoration: none; }
-a:hover { text-decoration: underline; }
+a:hover { color: var(--pine); }
+button, input, select { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(185, 139, 89, 0.48);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #fff;
+  background: var(--pine-light);
+}
 
 /* Navbar styling now lives in src/styles/nav.module.css, imported directly
    by the Nav component in App.jsx. */
@@ -91,17 +105,17 @@ button, .btn {
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, var(--pine), var(--pine-light));
-  color: #fdfbf6;
+  color: #fff;
   border: none;
   border-radius: 999px;
-  padding: 0.8rem 1.85rem;
+  padding: 0.78rem 1.5rem;
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow: var(--sh-1);
-  transition: box-shadow 0.25s ease, transform 0.15s ease, background 0.25s ease;
+  box-shadow: 0 8px 20px rgba(29, 68, 52, 0.16);
+  transition: box-shadow 0.22s ease, transform 0.22s ease, background 0.22s ease;
 }
 button:hover, .btn:hover {
   box-shadow: var(--sh-2);
@@ -137,10 +151,11 @@ nav button:hover {
 form {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
-  max-width: 460px;
+  gap: 1rem;
+  width: min(100%, 500px);
+  max-width: 500px;
   background: var(--surface);
-  padding: 2.25rem;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
   border-radius: var(--r-lg);
   box-shadow: var(--sh-2);
   border: 1px solid var(--line);
@@ -148,13 +163,13 @@ form {
 input, textarea, select {
   font-family: inherit;
   font-size: 0.95rem;
-  padding: 0.8rem 1rem;
-  border: 1.5px solid var(--line);
+  padding: 0.82rem 1rem;
+  border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  background: var(--paper);
+  background: #f8faf7;
   color: var(--ink);
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
 }
 input:focus, textarea:focus, select:focus {
   border-color: var(--gold);
@@ -199,3 +214,19 @@ th {
 tr { transition: background 0.15s ease; }
 tbody tr:hover td { background: rgba(184, 134, 63, 0.05); }
 tr:last-child td { border-bottom: none; }
+
+@media (max-width: 700px) {
+  #root { padding: 0 1rem; }
+  h1 { font-size: 2rem; }
+  form { padding: 1.35rem; }
+  th, td { padding: 0.75rem 0.6rem; font-size: 0.78rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

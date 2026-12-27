@@ -1,6 +1,7 @@
 import random
 from datetime import time, timedelta, datetime
 
+from django.core import signing
 from django.utils import timezone
 from rest_framework import generics, viewsets, status, permissions
 from rest_framework.decorators import api_view, permission_classes
@@ -10,13 +11,13 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
 
 from utils import send_otp_code
-from .models import Room, Reservation, OtpCode, User, Weblog
+from .models import LocalExperience, Room, Reservation, OtpCode, User, Weblog
 from .jalali_utils import reserved_days_for_room
 from .serializers import (
     RoomSerializer, ReservationSerializer, ReservationValidateSerializer,
     ReservationCreateSerializer, LoginSerializer, RegisterSerializer,
     VerifyCodeSerializer, UserSerializer, ChangePasswordSerializer,
-    WeblogSerializer, WeblogListSerializer,
+    WeblogSerializer, WeblogListSerializer, LocalExperienceSerializer,
 )
 
 OTP_LIFETIME = timedelta(hours=0, minutes=3, seconds=0)
@@ -36,6 +37,12 @@ class RoomViewSet(viewsets.ReadOnlyModelViewSet):
     """
     queryset = Room.objects.all()
     serializer_class = RoomSerializer
+    permission_classes = [permissions.AllowAny]
+
+
+class LocalExperienceViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = LocalExperience.objects.filter(is_active=True)
+    serializer_class = LocalExperienceSerializer
     permission_classes = [permissions.AllowAny]
 
 
@@ -77,15 +84,61 @@ class ReservationValidateView(APIView):
         serializer = ReservationValidateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         v = serializer.validated_data
+        room_price = v["room"].price_per_night
+        if v["room"].has_discount and v["room"].discount is not None:
+            room_price = v["room"].price_with_discount()
+        quoted_experiences = [
+            {
+                "id": experience.id,
+                "name": experience.name,
+                "category": experience.category,
+                "duration_minutes": experience.duration_minutes,
+                "price_per_person": str(experience.price_per_person),
+            }
+            for experience in v["_experiences"]
+        ]
+        quote_token = signing.dumps(
+            {
+                "user_id": request.user.pk,
+                "room_id": v["room"].pk,
+                "phone_number": v["phone_number"],
+                "first_name": v["first_name"],
+                "last_name": v["last_name"],
+                "start_date": v["_start_date"].isoformat(),
+                "end_date": v["_end_date"].isoformat(),
+                "guest_count": v["guest_count"],
+                "experience_ids": [experience["id"] for experience in quoted_experiences],
+                "room_price": str(room_price),
+                "experiences": quoted_experiences,
+            },
+            salt="hotel.reservation-quote",
+        )
         return Response({
             "room_id": v["room"].id,
+            "room_name": v["room"].name,
             "phone_number": v["phone_number"],
             "first_name": v["first_name"],
             "last_name": v["last_name"],
             "reservation_date_start": v["reservation_date_start"],
             "reservation_date_end": v["reservation_date_end"],
+            "guest_count": v["guest_count"],
             "total_days": v["_total_days"],
+            "accommodation_total": v["_accommodation_total"],
+            "experience_total": v["_experience_total"],
             "total_price": v["_total_price"],
+            "quote_token": quote_token,
+            "experiences": [
+                {
+                    "id": experience.id,
+                    "name": experience.name,
+                    "category": experience.category,
+                    "duration_minutes": experience.duration_minutes,
+                    "price_per_person": experience.price_per_person,
+                    "guest_count": v["guest_count"],
+                    "total_price": experience.price_per_person * v["guest_count"],
+                }
+                for experience in v["_experiences"]
+            ],
         })
 
 
@@ -102,7 +155,9 @@ class MyReservationsView(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Reservation.objects.filter(user=self.request.user)
+        return Reservation.objects.filter(user=self.request.user).select_related(
+            "room", "room__hotel"
+        ).prefetch_related("experience_bookings")
 
 
 # ---- Auth ---------------------------------------------------------------------

@@ -1,0 +1,187 @@
+.guide {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+}
+
+.hero {
+  padding: clamp(2rem, 7vw, 5.5rem);
+  border-radius: 28px;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 10% 100%, rgba(196, 146, 92, 0.3), transparent 35%),
+    linear-gradient(125deg, #203b30, #3e5a48 68%, #6f6048);
+}
+
+.eyebrow,
+.sectionHeading > span {
+  color: #e7c395;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.hero h1 {
+  max-width: 700px;
+  margin: 1rem 0;
+  padding: 0;
+  color: #fff;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+}
+
+.hero h1::before { display: none; }
+
+.hero p {
+  max-width: 650px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.primaryAction {
+  color: #27382f;
+  background: #e7c395;
+}
+
+.primaryAction:hover {
+  color: #27382f;
+  background: #f0d4ad;
+  text-decoration: none;
+}
+
+.secondaryAction {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.secondaryAction:hover {
+  color: #fff;
+  border-color: #e7c395;
+  text-decoration: none;
+}
+
+.contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.5rem;
+  margin: 1rem 0 3rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.contents a {
+  color: var(--pine);
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.section {
+  margin: 3.5rem 0;
+  scroll-margin-top: 7rem;
+}
+
+.sectionHeading {
+  margin-bottom: 1.2rem;
+}
+
+.sectionHeading h2,
+.booking h2 {
+  margin: 0.45rem 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.sectionHeading p { margin: 0; }
+
+.essentials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.essentialCard {
+  padding: 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--sh-1);
+}
+
+.number {
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.essentialCard h3,
+.itinerary h3 {
+  margin: 0.45rem 0;
+}
+
+.essentialCard p,
+.itinerary p { margin: 0; }
+
+.itinerary {
+  display: grid;
+  gap: 0;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itinerary li {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.25fr) 1fr;
+  gap: 1rem;
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.itineraryTime {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.booking {
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border-radius: 22px;
+  background: #eae8df;
+  scroll-margin-top: 7rem;
+}
+
+.booking .eyebrow { color: var(--pine); }
+.booking p { max-width: 700px; }
+.booking .primaryAction { background: var(--pine); color: #fff; }
+.booking .primaryAction:hover { background: var(--pine-light); color: #fff; }
+.booking .secondaryAction { color: var(--pine); border-color: rgba(40, 67, 55, 0.35); }
+.booking .secondaryAction:hover { border-color: var(--pine); }
+
+.note {
+  margin: 1.2rem 0 0;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 620px) {
+  .hero { border-radius: 20px; }
+  .essentials { grid-template-columns: 1fr; }
+  .itinerary li { grid-template-columns: 1fr; gap: 0.25rem; }
+  .contents { gap: 0.55rem 1rem; }
+}

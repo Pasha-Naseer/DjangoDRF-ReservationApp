@@ -1,111 +1,235 @@
-.nav {
+.appShell {
   display: flex;
-  align-items: center;
-  gap: 2.25rem;
-  padding: 1.1rem 0;
-  margin-bottom: 1.5rem;
+  width: 100%;
+  min-height: 100vh;
+  max-width: 1480px;
+  flex-direction: column;
+  margin: 0 auto;
+}
+
+.nav {
   position: sticky;
-  top: 0;
-  background: rgba(250, 247, 240, 0.82);
-  backdrop-filter: blur(14px) saturate(160%);
+  top: 12px;
   z-index: 10;
-  border-bottom: 1px solid var(--line);
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  align-items: center;
+  gap: clamp(0.7rem, 2vw, 1.5rem);
+  margin: 14px auto 1.5rem;
+  padding: 0.65rem clamp(0.8rem, 2vw, 1.35rem);
+  border: 1px solid rgba(228, 233, 227, 0.9);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 10px 32px rgba(29, 48, 37, 0.075);
+  backdrop-filter: blur(20px) saturate(160%);
 }
 
 .brand {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
+  color: var(--pine);
+  font-size: 1.1rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
-.brand:hover { text-decoration: none; }
-.brandMark {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--gold);
-  display: inline-block;
+.brand:hover {
+  color: var(--pine);
+  text-decoration: none;
 }
+.brandIcon {
+  color: var(--gold);
+  fill: rgba(185, 139, 89, 0.12);
+}
+.brandMark { display: none; }
 
 .links {
   display: flex;
-  align-items: center;
-  gap: 1.6rem;
   flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
 }
 .link {
-  color: var(--ink-soft);
-  font-weight: 500;
-  font-size: 0.92rem;
-  position: relative;
-  padding: 0.3rem 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.68rem;
+  border-radius: 11px;
+  color: #5d6b61;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
 }
-.link::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: -2px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gold);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.25s cubic-bezier(.4,0,.2,1);
-}
+.link::after { display: none; }
 .link:hover {
-  color: var(--ink);
+  color: var(--pine);
+  background: #f3f6f2;
   text-decoration: none;
 }
-.link:hover::after { transform: scaleX(1); }
 .linkActive {
   color: var(--pine);
-  font-weight: 700;
+  background: #edf2ec;
+  font-weight: 800;
 }
-.linkActive::after { transform: scaleX(1); }
+.linkActive::after { display: none; }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.4rem;
+}
+.menuToggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f5f8f4;
+  box-shadow: none;
+  color: var(--pine);
+}
+.menuToggle:hover {
+  transform: none;
+  background: #eaf1e9;
+  box-shadow: none;
+  color: var(--pine);
 }
 .ghostLink {
+  padding: 0.48rem 0.65rem;
+  border-radius: 10px;
   color: var(--ink-soft);
-  font-weight: 500;
-  font-size: 0.9rem;
-}
-.ghostLink:hover { color: var(--ink); text-decoration: none; }
-.primaryLink {
-  background: linear-gradient(135deg, var(--pine), var(--pine-light));
-  color: #fdfbf6 !important;
-  border-radius: 999px;
-  padding: 0.55rem 1.4rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  font-size: 0.88rem;
-  box-shadow: var(--sh-1);
-  transition: box-shadow 0.25s ease, transform 0.15s ease;
+}
+.ghostLink:hover {
+  color: var(--pine);
+  background: #f3f6f2;
+  text-decoration: none;
+}
+.primaryLink {
+  padding: 0.56rem 1rem;
+  border-radius: 11px;
+  background: var(--pine);
+  box-shadow: 0 6px 16px rgba(29, 68, 52, 0.15);
+  color: #fff !important;
+  font-size: 0.79rem;
+  font-weight: 700;
+  transition: box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease;
 }
 .primaryLink:hover {
-  box-shadow: var(--sh-2);
   transform: translateY(-1px);
+  background: var(--pine-light);
+  box-shadow: 0 9px 22px rgba(29, 68, 52, 0.2);
   text-decoration: none;
 }
 .logoutBtn {
-  background: transparent;
-  color: var(--ink-soft);
+  padding: 0.48rem 0.9rem;
   border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 0.5rem 1.1rem;
-  font-size: 0.85rem;
-  font-weight: 500;
+  border-radius: 10px;
+  background: transparent;
   box-shadow: none;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
 }
 .logoutBtn:hover {
-  background: var(--surface);
-  color: var(--danger);
-  border-color: var(--danger);
-  box-shadow: none;
   transform: none;
+  border-color: var(--danger);
+  background: #fff;
+  box-shadow: none;
+  color: var(--danger);
+}
+.userGreeting {
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 3rem;
+  padding: 1.5rem 1rem 2rem;
+  border-top: 1px solid rgba(29, 68, 52, 0.12);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+.footerBrand {
+  color: var(--pine);
+  font-weight: 800;
+}
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.2rem;
+}
+.footerLinks a {
+  color: var(--ink-soft);
+  transition: color 0.2s ease;
+}
+.footerLinks a:hover {
+  color: var(--pine);
+  text-decoration: none;
+}
+
+@media (max-width: 980px) {
+  .nav {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+  }
+  .links {
+    display: none;
+    order: 2;
+    flex: 1 0 100%;
+    min-width: 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .linksOpen {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.2rem;
+  }
+  .link {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0.65rem 0.7rem;
+  }
+  .actions { margin-inline-start: auto; }
+  .menuToggle { display: grid; place-items: center; }
+}
+
+@media (max-width: 520px) {
+  .nav {
+    top: 6px;
+    min-height: auto;
+    margin-top: 8px;
+    border-radius: 17px;
+  }
+  .brand { font-size: 1rem; }
+  .brandIcon { width: 20px; }
+  .link { font-size: 0.78rem; }
+  .actions { gap: 0.2rem; }
+  .primaryLink {
+    padding: 0.46rem 0.72rem;
+    border-radius: 9px;
+    font-size: 0.74rem;
+  }
+  .ghostLink { padding-inline: 0.45rem; font-size: 0.74rem; }
+  .footer { align-items: flex-start; flex-direction: column; gap: 0.7rem; }
 }

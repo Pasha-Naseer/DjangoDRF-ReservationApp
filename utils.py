@@ -1,32 +1,15 @@
-from kavenegar import *
-
-#
-# def send_otp_code(phone_number, code):
-#     try:
-#         api = KavenegarAPI('786A4F3855702B68736E4D7458524341674179335649675847454C365967774C446A4C45614257507336733D')
-#         params = {
-#             'sender': "2000660110",
-#             'receptor': phone_number,
-#             'message': f"کد تایید شما {code}",
-#         }
-#         response = api.sms_send(params)
-#     except APIException as e:
-#         print(e)
-#     except HTTPException as e:
-#         print(e)
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
+from kavenegar import KavenegarAPI
 
 
 def send_otp_code(phone_number, code):
-    try:
-        api_key = '786A4F3855702B68736E4D7458524341674179335649675847454C365967774C446A4C45614257507336733D'
-        api = KavenegarAPI(f'https://api.kavenegar.com/v1/{api_key}/Scope/MethodName.OutputFormat')
-        params = {
-                    'sender': "2000660110",
-                    'receptor': phone_number,
-                    'message': f"کد تایید شما {code}",
-                }
-        response = api.sms_send(params)
-    except APIException as e:
-            print(e)
-    except HTTPException as e:
-            print(e)
+    if not settings.KAVENEGAR_API_KEY:
+        raise ImproperlyConfigured("Set KAVENEGAR_API_KEY to enable verification SMS.")
+
+    api = KavenegarAPI(settings.KAVENEGAR_API_KEY)
+    return api.sms_send({
+        "sender": settings.KAVENEGAR_SENDER,
+        "receptor": phone_number,
+        "message": f"کد تایید شما {code}",
+    })
